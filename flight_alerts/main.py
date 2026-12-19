@@ -18,6 +18,7 @@ from .currency import Converter, load_converter
 from .export import export_all
 from .models import Deal, Flight
 from .ntfy import Ntfy
+from .packages import update_packages
 from .places import Places, airline_name
 from .settings import HELP, Settings, apply_command
 from .sources.travelpayouts import Travelpayouts
@@ -298,7 +299,13 @@ def run() -> int:
 
     now = datetime.now(TZ)
     today = now.date()
-    settings = Settings.from_state(cfg.get("defaults", {}), state.get("settings"))
+    stored = state.get("settings")
+    if int(state.get("settings_revision", 0)) < int(cfg.get("settings_revision", 0)):
+        # config.yaml defaults were changed on purpose → they replace the phone settings once
+        log.info("Settings revision %s → resetting to config defaults", cfg.get("settings_revision"))
+        stored = None
+        state["settings_revision"] = int(cfg.get("settings_revision", 0))
+    settings = Settings.from_state(cfg.get("defaults", {}), stored)
 
     replies = process_commands(ntfy, state, settings) if topic else []
     state["settings"] = settings.to_dict()
@@ -339,6 +346,15 @@ def run() -> int:
         log.info("Exported for the app: %s", stats)
     except Exception:  # noqa: BLE001
         log.exception("Export for the app failed")
+
+    try:
+        pk = update_packages(data_dir, deals, flights, places, state, cfg.get("packages", {}),
+                             settings.max_price_gel, now)
+        if pk:
+            log.info("Today's packages: %s", ", ".join(f"{i['city']} {i['flight_price_gel']}₾"
+                                                       for i in pk["items"]))
+    except Exception:  # noqa: BLE001
+        log.exception("Packages failed")
 
     quiet = settings.is_quiet(now.hour)
     if quiet:

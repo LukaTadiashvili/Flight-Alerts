@@ -102,6 +102,7 @@ jobs:
           mkdir -p site/data
           cp -r web/. site/
           cp data/flights.json data/history.json site/data/ 2>/dev/null || true
+          cp data/packages.json site/data/ 2>/dev/null || true
 
       - uses: actions/upload-pages-artifact@v3
         if: github.event_name == 'push' || steps.decide.outputs.search == 'true'

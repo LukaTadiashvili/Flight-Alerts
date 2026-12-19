@@ -235,3 +235,29 @@ def test_source_alert_deferred_during_quiet_hours():
     assert len(n.titles) == 1 and "არ მუშაობს" in n.titles[0]   # once, in the morning
     report_source_health({}, st, n, ["tp"], quiet=False)
     assert "ისევ მუშაობს" in n.titles[-1]
+
+
+def test_packages_pick_daily_without_repeats(tmp_path):
+    from flight_alerts.packages import update_packages
+    from zoneinfo import ZoneInfo
+    places = Places()
+    flights = [f("TBS", "BCN", 40, 200), f("BCN", "TBS", 43, 150),
+               f("KUT", "LCA", 30, 60), f("LCA", "KUT", 33, 70),
+               f("KUT", "BUD", 20, 90), f("BUD", "KUT", 24, 90),
+               f("TBS", "VIE", 2, 50), f("VIE", "TBS", 5, 50)]  # too soon
+    deals = combine_one_ways(flights, ["TBS", "KUT"], places, 3, 7, 1)
+    now = datetime(D0.year, D0.month, D0.day, 9, 17, tzinfo=ZoneInfo("Asia/Tbilisi"))
+    cfg = {"per_day": 2, "no_repeat_days": 7, "min_days_ahead": 7}
+    state = {}
+    pk = update_packages(tmp_path, deals, flights, places, state, cfg, 800, now)
+    assert [i["city_code"] for i in pk["items"]] == ["LCA", "BUD"]
+    assert pk["items"][0]["nights"] == 3 and pk["items"][0]["days"] == 4
+    assert (tmp_path / "packages.json").exists()
+    # same day → not picked again
+    assert update_packages(tmp_path, deals, flights, places, state, cfg, 800, now + timedelta(hours=12)) is None
+    # next day → LCA/BUD were featured, so BCN comes next
+    pk = update_packages(tmp_path, deals, flights, places, state, cfg, 800, now + timedelta(days=1))
+    assert [i["city_code"] for i in pk["items"]] == ["BCN"]
+    # after 7 days they can come back
+    pk = update_packages(tmp_path, deals, flights, places, state, cfg, 800, now + timedelta(days=8))
+    assert [i["city_code"] for i in pk["items"]] == ["LCA", "BUD"]
