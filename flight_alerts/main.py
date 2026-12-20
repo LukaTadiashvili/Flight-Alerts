@@ -349,7 +349,7 @@ def run() -> int:
 
     try:
         pk = update_packages(data_dir, deals, flights, places, state, cfg.get("packages", {}),
-                             settings.max_price_gel, now)
+                             settings.max_price_gel, now, settings.hotel)
         if pk:
             log.info("Today's packages: %s", ", ".join(f"{i['city']} {i['flight_price_gel']}₾"
                                                        for i in pk["items"]))

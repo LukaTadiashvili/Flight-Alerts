@@ -502,6 +502,7 @@ function renderSettings() {
   $("#setQFrom").value = s.quiet_from ?? 0;
   $("#setQTo").value = s.quiet_to ?? 9;
   $("#topic").value = store.get("topic", "");
+  renderHotel();
   if (S.data) {
     const errs = Object.entries(S.data.errors || {});
     $("#dataInfo").innerHTML = `ბოლო განახლება: ${esc(S.data.generated.replace("T", " "))}<br>
@@ -510,9 +511,74 @@ function renderSettings() {
   }
 }
 
+// ------------------------------------------------------------------ hotel filters
+const HOTEL_DEFAULTS = {
+  price_mode: "total", price_min: 0, price_max: 0, min_rating: 3.5, min_reviews: 20, meals: "any",
+  max_km: 3, types: ["hotel", "apartment", "guesthouse"], stars: [], free_cancel: false, pay_at_stay: false,
+  guests: 2, options: 4, markup_percent: 20,
+};
+const MEALS = { any: "ნებისმიერი", room_only: "კვების გარეშე", breakfast: "საუზმით", all_inclusive: "ყველაფერი ჩათვლით" };
+let H = null;     // hotel filters being edited (unsaved)
+
+function hotelFromServer() {
+  const s = (S.data && S.data.settings && S.data.settings.hotel) || {};
+  return { ...HOTEL_DEFAULTS, ...s };
+}
+
+function hotelSummary(h) {
+  const per = h.price_mode === "night" ? "ღამე" : "ჯამი";
+  const price = h.price_min && h.price_max ? `${h.price_min}–${h.price_max}₾` : h.price_max ? `≤${h.price_max}₾` : h.price_min ? `≥${h.price_min}₾` : "ნებისმიერი";
+  return `<span>სასტუმრო (${per})<b>${price}</b></span><span>შეფასება<b>${h.min_rating ? h.min_rating + "+" : "ნებისმ."} · ${h.min_reviews}+</b></span>
+    <span>კვება<b>${MEALS[h.meals] || h.meals}</b></span><span>ფასნამატი<b>+${h.markup_percent}%</b></span>`;
+}
+
+function renderHotel() {
+  if (!H) H = hotelFromServer();
+  const panel = $("#hotelPanel");
+  $$("[data-h]", panel).forEach((box) => {
+    const k = box.dataset.h, num = box.hasAttribute("data-num");
+    $$("button", box).forEach((b) => {
+      const v = num ? +b.dataset.v : b.dataset.v;
+      const on = box.dataset.kind === "multi" ? (H[k] || []).includes(v) : H[k] === v;
+      b.setAttribute("aria-pressed", String(on));
+    });
+  });
+  $("#hPmin").value = H.price_min || "";
+  $("#hPmax").value = H.price_max || "";
+  $("#hFree").checked = !!H.free_cancel;
+  $("#hPay").checked = !!H.pay_at_stay;
+  $("#hGuests").value = String(H.guests);
+  $("#hOptions").value = String(H.options);
+  $("#hMarkup").value = H.markup_percent;
+  const cur = $("#currentSettings .stats");
+  if (cur && !$("#hotelStats")) cur.insertAdjacentHTML("beforeend", `<span id="hotelStats" style="display:contents"></span>`);
+  if ($("#hotelStats")) $("#hotelStats").innerHTML = hotelSummary(hotelFromServer());
+}
+
+function wireHotel() {
+  const panel = $("#hotelPanel");
+  panel.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-h] button"); if (!b) return;
+    const box = b.parentElement, k = box.dataset.h;
+    const v = box.hasAttribute("data-num") ? +b.dataset.v : b.dataset.v;
+    if (box.dataset.kind === "multi") {
+      const cur = H[k] || [];
+      H[k] = cur.includes(v) ? cur.filter((x) => x !== v) : [...cur, v].sort();
+      if (k === "types" && !H[k].length) H[k] = [v];      // at least one type
+    } else H[k] = v;
+    renderHotel();
+  });
+  const num = (el, k) => el.addEventListener("input", () => { H[k] = Math.max(0, Math.round(+el.value || 0)); });
+  num($("#hPmin"), "price_min"); num($("#hPmax"), "price_max"); num($("#hMarkup"), "markup_percent");
+  $("#hFree").onchange = (e) => { H.free_cancel = e.target.checked; };
+  $("#hPay").onchange = (e) => { H.pay_at_stay = e.target.checked; };
+  $("#hGuests").onchange = (e) => { H.guests = +e.target.value; };
+  $("#hOptions").onchange = (e) => { H.options = +e.target.value; };
+}
+
 async function sendCommand(cmd) {
   const topic = ($("#topic").value || "").trim();
-  const out = $("#sendResult");
+  const out = cmd === "hotel" ? $("#hotelResult") : $("#sendResult");
   if (!topic) { out.textContent = "ჯერ ჩაწერე ntfy თემა."; return; }
   store.set("topic", topic);
   const body = {
@@ -521,12 +587,14 @@ async function sendCommand(cmd) {
     transfers: () => ($("#setTr").value === "0" ? "პირდაპირი" : `გადაჯდომა ${$("#setTr").value}`),
     quiet: () => `მშვიდი ${+$("#setQFrom").value || 0}-${+$("#setQTo").value || 0}`,
     pause: () => "პაუზა", resume: () => "ჩართვა", status: () => "სტატუსი",
+    hotel: () => "სასტუმრო " + JSON.stringify(H),
   }[cmd]();
   out.textContent = "იგზავნება…";
   try {
     const r = await fetch(`https://ntfy.sh/${encodeURIComponent(topic)}-settings`, { method: "POST", body });
     if (!r.ok) throw new Error(r.status);
-    out.textContent = `გაიგზავნა: «${body}». ამოქმედდება შემდეგ შემოწმებაზე.`;
+    out.textContent = cmd === "hotel" ? "გაიგზავნა ✓ ამოქმედდება შემდეგ შემოწმებაზე (~09:17 / ~21:17)."
+      : `გაიგზავნა: «${body}». ამოქმედდება შემდეგ შემოწმებაზე.`;
   } catch (e) {
     out.textContent = `ვერ გაიგზავნა (${e.message}).`;
   }
@@ -649,6 +717,7 @@ async function main() {
     $(id).addEventListener("click", (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); });
   }
   $$("[data-cmd]").forEach((b) => (b.onclick = () => sendCommand(b.dataset.cmd)));
+  wireHotel();
   $("#topic").addEventListener("change", (e) => store.set("topic", e.target.value.trim()));
   $("#histSearch").addEventListener("input", renderHistory);
   $("#historyList").addEventListener("click", (e) => { const c = e.target.closest("[data-city]"); if (c) openCityHistory(c.dataset.city); });

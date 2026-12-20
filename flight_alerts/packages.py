@@ -66,17 +66,33 @@ def pick(deals: list[Deal], places: Places, max_price: float, today: date, featu
 
 
 def update_packages(data_dir: Path, deals: list[Deal], flights: list[Flight], places: Places,
-                    state: dict, cfg: dict, max_price: float, now: datetime) -> dict | None:
-    """Pick today's packages (once a day) and write packages.json. Returns the payload."""
+                    state: dict, cfg: dict, max_price: float, now: datetime,
+                    hotel: dict | None = None) -> dict | None:
+    """Pick today's packages (once a day) and write packages.json. Returns the payload.
+
+    `hotel` are the hotel filters from the phone settings; they are refreshed in an
+    existing packages.json on every run, so a change made later in the day still applies.
+    """
     if not cfg.get("enabled", True):
         return None
     today = now.date()
     st = state.setdefault("packages", {})
     featured: dict[str, str] = st.setdefault("featured", {})
     path = data_dir / "packages.json"
+    hotel = {**cfg.get("hotel", {}), **(hotel or {})}
+    markup = hotel.get("markup_percent", cfg.get("markup_percent", 20))
 
     if st.get("date") == today.isoformat() or now.hour < int(cfg.get("pick_after_hour", 6)):
-        return None  # already picked today (or too early) — keep the existing file
+        # already picked today (or too early): keep the picks, refresh the hotel filters
+        if path.exists():
+            try:
+                old = json.loads(path.read_text(encoding="utf-8"))
+                if old.get("hotel") != hotel or old.get("markup_percent") != markup:
+                    old["hotel"], old["markup_percent"] = hotel, markup
+                    path.write_text(json.dumps(old, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            except (OSError, ValueError):
+                pass
+        return None
 
     chosen = pick(deals, places, max_price, today, featured, int(cfg.get("per_day", 3)),
                   int(cfg.get("no_repeat_days", 7)), int(cfg.get("min_days_ahead", 7)))
@@ -85,8 +101,8 @@ def update_packages(data_dir: Path, deals: list[Deal], flights: list[Flight], pl
         "date": today.isoformat(),
         "generated": now.isoformat(timespec="minutes"),
         "max_price_gel": max_price,
-        "markup_percent": cfg.get("markup_percent", 20),
-        "hotel": cfg.get("hotel", {}),
+        "markup_percent": markup,
+        "hotel": hotel,
         "post": cfg.get("post", {}),
         "items": [package_item(d, places, typical) for d in chosen],
     }

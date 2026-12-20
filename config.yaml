@@ -20,6 +20,21 @@ defaults:
   max_transfers: 1       # თითო მიმართულებაზე მაქსიმუმ 1 გადაჯდომა (0 = მხოლოდ პირდაპირი)
   quiet_from: 0          # მშვიდი საათები (თბილისის დროით): 00:00-დან...
   quiet_to: 9            # ...09:00-მდე შეტყობინებები არ მოდის; ნაპოვნი ფრენები დილით მოვა
+  hotel:                 # სასტუმროს ფილტრები (აპიდან იცვლება: შეტყობინებები → სასტუმრო)
+    price_mode: total    # total = ჯამური ფასი, night = ერთი ღამის ფასი (ნომერზე, ლარში)
+    price_min: 0         # 0 = ზღვრის გარეშე
+    price_max: 0
+    min_rating: 3.5      # მინიმალური შეფასება (0–5)
+    min_reviews: 20      # მინიმუმ რამდენი შეფასება ჰქონდეს
+    meals: any           # any | room_only | breakfast | all_inclusive
+    max_km: 3            # ცენტრიდან მაქს. კმ (0 = ნებისმიერი)
+    types: [hotel, apartment, guesthouse]   # + resort, villa; ჰოსტელი არასდროს
+    stars: []            # მაგ. [3, 4]; ცარიელი = ნებისმიერი
+    free_cancel: false
+    pay_at_stay: false
+    guests: 2            # ორადგილიანი ნომერი, ფასი იყოფა 2-ზე
+    options: 4           # რამდენი სასტუმრო პოსტში
+    markup_percent: 20   # კლიენტის ფასი = (ბილეთი + ნომერი ÷ 2) × 1.20
 
 notifications:
   max_per_run: 5               # ერთ შემოწმებაზე მაქსიმუმ რამდენი ცალკე შეტყობინება
@@ -35,12 +50,7 @@ packages:
   no_repeat_days: 7        # ერთი და იგივე ქალაქი 7 დღის განმავლობაში არ მეორდება
   min_days_ahead: 7        # ფრენა მინიმუმ 7 დღის შემდეგ (რომ დაჯავშნა მოესწროს)
   pick_after_hour: 6       # შერჩევა დღის პირველ შემოწმებაზე 06:00-ის შემდეგ
-  markup_percent: 20       # კლიენტის ფასი = (ბილეთი + სასტუმრო ÷ 2) × 1.20
-  hotel:
-    guests: 2              # ორადგილიანი ნომერი, ფასი იყოფა 2-ზე
-    min_rating: 3.5        # Tripadvisor-ის შეფასება
-    max_km_from_center: 3  # ქალაქის ცენტრიდან
-    options: 4             # რამდენი სასტუმრო ჩაიწეროს პოსტში
+  # სასტუმროს ფილტრები და +% ფასნამატი: defaults.hotel-ში (ზემოთ) და აპიდან
   post:
     luggage: "8 KG"        # ვიზუალზე ბარგის ველი
     payment: "Visa · Mastercard · Apple Pay · Google Pay"

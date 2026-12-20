@@ -261,3 +261,18 @@ def test_packages_pick_daily_without_repeats(tmp_path):
     # after 7 days they can come back
     pk = update_packages(tmp_path, deals, flights, places, state, cfg, 800, now + timedelta(days=8))
     assert [i["city_code"] for i in pk["items"]] == ["LCA", "BUD"]
+
+
+def test_hotel_filters_command():
+    from flight_alerts.settings import HOTEL_DEFAULTS, Settings, apply_command
+    s = Settings.from_state({"hotel": {"min_rating": 4}}, {"max_price_gel": 300})
+    assert s.hotel["min_rating"] == 4 and s.hotel["types"] == HOTEL_DEFAULTS["types"]
+    ok, _ = apply_command(s, 'სასტუმრო {"price_mode":"night","price_min":200,"price_max":80,'
+                             '"meals":"breakfast","stars":[4,3,9],"types":["hotel","hostel"],"free_cancel":true}')
+    assert ok
+    h = s.hotel
+    assert (h["price_mode"], h["price_min"], h["price_max"]) == ("night", 80, 200)
+    assert h["meals"] == "breakfast" and h["stars"] == [3, 4] and h["types"] == ["hotel"] and h["free_cancel"]
+    assert not apply_command(s, 'hotel {"types":["hostel"]}')[0]      # hostels are never allowed
+    assert not apply_command(s, 'hotel {"min_rating": 7}')[0]
+    assert Settings.from_state({}, s.to_dict()).hotel == h            # survives the state round trip

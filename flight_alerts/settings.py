@@ -10,11 +10,13 @@ Send any of these to the settings topic (case-insensitive, Georgian works too):
     quiet 0-9      / მშვიდი 0-9              → no notifications 00:00–09:00 (sent in the morning)
     quiet off      / მშვიდი გამორთვა         → notifications any time
     status         / სტატუსი                 → send current settings
+    hotel {...}    / სასტუმრო {...}          → hotel filters for the daily packages (JSON, sent by the app)
 """
 from __future__ import annotations
 
+import json
 import re
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 
 
 @dataclass
@@ -26,13 +28,18 @@ class Settings:
     paused: bool = False
     quiet_from: int = 0      # quiet hours, Tbilisi time: no notifications from..to (to is exclusive)
     quiet_to: int = 9        # equal values = quiet hours off
+    hotel: dict = field(default_factory=dict)   # hotel filters for the daily packages (see HOTEL_DEFAULTS)
 
     @classmethod
     def from_state(cls, defaults: dict, stored: dict | None) -> "Settings":
-        s = cls(**{k: v for k, v in defaults.items() if k in cls.__dataclass_fields__})
+        s = cls(**{k: v for k, v in defaults.items() if k in cls.__dataclass_fields__ and k != "hotel"})
+        hotel = {**HOTEL_DEFAULTS, **(defaults.get("hotel") or {})}
         for k, v in (stored or {}).items():
-            if k in cls.__dataclass_fields__:
+            if k == "hotel" and isinstance(v, dict):
+                hotel.update({hk: hv for hk, hv in v.items() if hk in HOTEL_DEFAULTS})
+            elif k in cls.__dataclass_fields__:
                 setattr(s, k, v)
+        s.hotel = hotel
         return s
 
     def is_quiet(self, hour: int) -> bool:
@@ -48,12 +55,104 @@ class Settings:
         tr = "მხოლოდ პირდაპირი" if self.max_transfers == 0 else f"მაქს. {self.max_transfers} გადაჯდომა"
         state = "⏸ პაუზაზეა" if self.paused else "▶️ აქტიურია"
         return (f"{state}\n💰 ზღვარი: {self.max_price_gel:g}₾ (წასვლა+დაბრუნება)\n"
-                f"🌙 {self.min_nights}–{self.max_nights} ღამე\n✈️ {tr}\n{self.quiet_text()}")
+                f"🌙 {self.min_nights}–{self.max_nights} ღამე\n✈️ {tr}\n{self.quiet_text()}\n\n"
+                + describe_hotel(self.hotel))
 
     def quiet_text(self) -> str:
         if int(self.quiet_from) % 24 == int(self.quiet_to) % 24:
             return "🔔 მშვიდი საათები: გამორთულია"
         return f"😴 მშვიდი საათები: {int(self.quiet_from):02d}:00–{int(self.quiet_to):02d}:00"
+
+
+# Hotel filters for the daily tour packages (prices in GEL for the whole room).
+HOTEL_DEFAULTS: dict = {
+    "price_mode": "total",      # "night" = price_min/max per night, "total" = for the whole stay
+    "price_min": 0,             # 0 = no minimum
+    "price_max": 0,             # 0 = no maximum
+    "min_rating": 3.5,          # Tripadvisor / Booking-style score, 0–5
+    "min_reviews": 20,          # at least this many reviews (trust)
+    "meals": "any",             # any | room_only | breakfast | all_inclusive
+    "max_km": 3,                # from the city centre, 0 = any distance
+    "types": ["hotel", "apartment", "guesthouse"],   # also: resort, villa
+    "stars": [],                # e.g. [3, 4] — empty = any
+    "free_cancel": False,       # only with free cancellation
+    "pay_at_stay": False,       # only "pay at the hotel"
+    "guests": 2,                # one room for 2, the price is split per person
+    "options": 4,               # how many hotels per post
+    "markup_percent": 20,       # client price = (flight + room / guests) × (1 + markup)
+}
+HOTEL_TYPES = ("hotel", "apartment", "guesthouse", "resort", "villa")
+HOTEL_MEALS = ("any", "room_only", "breakfast", "all_inclusive")
+MEAL_TEXT = {"any": "ნებისმიერი", "room_only": "კვების გარეშე (RO)", "breakfast": "საუზმით (BB)",
+             "all_inclusive": "ყველაფერი ჩათვლით (AI)"}
+TYPE_TEXT = {"hotel": "სასტუმრო", "apartment": "აპარტამენტი", "guesthouse": "საოჯახო/გესთჰაუსი",
+             "resort": "კურორტი", "villa": "ვილა"}
+
+
+def clean_hotel(raw: dict) -> dict:
+    """Validate hotel filters coming from the app. Raises ValueError with a Georgian message."""
+    if not isinstance(raw, dict):
+        raise ValueError("სასტუმროს ფილტრი უნდა იყოს JSON ობიექტი")
+    out: dict = {}
+
+    def num(key: str, lo: float, hi: float, as_int: bool = False):
+        if key not in raw:
+            return
+        try:
+            v = float(raw[key])
+        except (TypeError, ValueError):
+            raise ValueError(f"«{key}» რიცხვი უნდა იყოს") from None
+        if not lo <= v <= hi:
+            raise ValueError(f"«{key}» უნდა იყოს {lo:g}–{hi:g}")
+        out[key] = int(v) if as_int else v
+
+    num("price_min", 0, 100000, True)
+    num("price_max", 0, 100000, True)
+    num("min_rating", 0, 5)
+    num("min_reviews", 0, 100000, True)
+    num("max_km", 0, 100)
+    num("guests", 1, 6, True)
+    num("options", 1, 10, True)
+    num("markup_percent", 0, 300)
+    if "price_mode" in raw:
+        if raw["price_mode"] not in ("night", "total"):
+            raise ValueError("ფასის რეჟიმი: night ან total")
+        out["price_mode"] = raw["price_mode"]
+    if "meals" in raw:
+        if raw["meals"] not in HOTEL_MEALS:
+            raise ValueError("კვება: " + ", ".join(HOTEL_MEALS))
+        out["meals"] = raw["meals"]
+    if "types" in raw:
+        types = [t for t in raw["types"] if t in HOTEL_TYPES] if isinstance(raw["types"], list) else []
+        if not types:
+            raise ValueError("აირჩიე ერთი ტიპი მაინც (ჰოსტელი არ შედის)")
+        out["types"] = types
+    if "stars" in raw:
+        if not isinstance(raw["stars"], list):
+            raise ValueError("ვარსკვლავები სიად უნდა იყოს")
+        out["stars"] = sorted({int(x) for x in raw["stars"] if str(x).isdigit() and 1 <= int(x) <= 5})
+    for key in ("free_cancel", "pay_at_stay"):
+        if key in raw:
+            out[key] = bool(raw[key])
+    lo, hi = out.get("price_min", 0), out.get("price_max", 0)
+    if lo and hi and lo > hi:
+        out["price_min"], out["price_max"] = hi, lo
+    return out
+
+
+def describe_hotel(h: dict) -> str:
+    per = "ღამეში" if h.get("price_mode") == "night" else "ჯამში"
+    lo, hi = h.get("price_min") or 0, h.get("price_max") or 0
+    price = (f"{lo}–{hi}₾" if lo and hi else f"{hi}₾-მდე" if hi else f"{lo}₾-დან" if lo else "ნებისმიერი")
+    stars = "★ " + ", ".join(map(str, h["stars"])) if h.get("stars") else "ვარსკვლავები: ნებისმიერი"
+    km = f"ცენტრიდან ≤{h['max_km']:g} კმ" if h.get("max_km") else "ნებისმიერი მანძილი"
+    extra = [x for x, on in (("უფასო გაუქმება", h.get("free_cancel")), ("გადახდა ადგილზე", h.get("pay_at_stay"))) if on]
+    return (f"🏨 ფასი ({per}, ნომერი): {price}\n"
+            f"⭐ შეფასება ≥{h.get('min_rating', 0):g}, მინ. {h.get('min_reviews', 0)} შეფასება · {stars}\n"
+            f"🍳 კვება: {MEAL_TEXT.get(h.get('meals', 'any'), h.get('meals'))} · 📍 {km}\n"
+            f"🏠 {', '.join(TYPE_TEXT.get(t, t) for t in h.get('types', []))}\n"
+            f"👥 {h.get('guests', 2)} სტუმარი · {h.get('options', 4)} ვარიანტი · +{h.get('markup_percent', 20):g}%"
+            + (f"\n✅ {', '.join(extra)}" if extra else ""))
 
 
 HELP = ("ბრძანებები: «200» (ზღვარი ლარში), «ღამე 3-7», «პირდაპირი», "
@@ -64,6 +163,16 @@ _NUM = r"(\d{2,5})"
 
 def apply_command(settings: Settings, text: str) -> tuple[bool, str]:
     """Apply one command. Returns (understood, reply text)."""
+    if m := re.fullmatch(r"\s*(?:hotel|hotels|სასტუმრო|სასტუმროები)\s*[:=]?\s*(\{.*\})\s*", text, re.S | re.I):
+        try:
+            update = clean_hotel(json.loads(m.group(1)))
+        except json.JSONDecodeError:
+            return False, "❓ სასტუმროს ფილტრი ვერ წავიკითხე (JSON)"
+        except ValueError as exc:
+            return False, f"❓ {exc}"
+        settings.hotel = {**HOTEL_DEFAULTS, **(settings.hotel or {}), **update}
+        return True, "✅ სასტუმროს ფილტრები განახლდა:\n" + describe_hotel(settings.hotel)
+
     t = text.strip().lower().replace("₾", " ").replace("gel", " ").replace("ლარი", " ").strip()
 
     if m := re.fullmatch(rf"(?:max|limit|price|ზღვარი|ფასი|მაქს)?\s*[:=]?\s*{_NUM}\s*", t):

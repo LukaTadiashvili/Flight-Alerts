@@ -127,6 +127,63 @@
       </div>
       <p class="small" id="sendResult" role="status"></p>
     </div>
+    <div class="panel" id="hotelPanel">
+      <h3>🏨 სასტუმრო (დღის ტურ-პაკეტები)</h3>
+      <p class="muted small" style="margin-top:0">ამ ფილტრებით ირჩევა სასტუმროები ყოველდღიური 3 პოსტისთვის. ფასი ნომერზეა (2 სტუმარი), ლარში.</p>
+      <p class="sub">ფასი</p>
+      <div class="chips" data-h="price_mode" data-kind="single">
+        <button type="button" data-v="night">ერთი ღამე</button><button type="button" data-v="total">ჯამური (მთელი დასვენება)</button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <input class="input" id="hPmin" type="number" inputmode="numeric" min="0" step="10" placeholder="დან ₾">
+        <span class="sep">–</span>
+        <input class="input" id="hPmax" type="number" inputmode="numeric" min="0" step="10" placeholder="მდე ₾">
+      </div>
+      <p class="sub">კვება</p>
+      <div class="chips" data-h="meals" data-kind="single">
+        <button type="button" data-v="any">ნებისმიერი</button><button type="button" data-v="room_only">კვების გარეშე</button>
+        <button type="button" data-v="breakfast">საუზმით</button><button type="button" data-v="all_inclusive">ყველაფერი ჩათვლით</button>
+      </div>
+      <p class="sub">მინიმალური შეფასება</p>
+      <div class="chips" data-h="min_rating" data-kind="single" data-num>
+        <button type="button" data-v="0">ნებისმიერი</button><button type="button" data-v="3">3+</button><button type="button" data-v="3.5">3.5+</button>
+        <button type="button" data-v="4">4+</button><button type="button" data-v="4.5">4.5+</button>
+      </div>
+      <p class="sub">მინიმუმ რამდენი შეფასება (სანდოობა)</p>
+      <div class="chips" data-h="min_reviews" data-kind="single" data-num>
+        <button type="button" data-v="0">ნებისმიერი</button><button type="button" data-v="10">10+</button><button type="button" data-v="20">20+</button>
+        <button type="button" data-v="50">50+</button><button type="button" data-v="100">100+</button><button type="button" data-v="300">300+</button>
+      </div>
+      <p class="sub">ვარსკვლავები (არაფერი = ნებისმიერი)</p>
+      <div class="chips" data-h="stars" data-kind="multi" data-num>
+        <button type="button" data-v="2">2★</button><button type="button" data-v="3">3★</button><button type="button" data-v="4">4★</button><button type="button" data-v="5">5★</button>
+      </div>
+      <p class="sub">ტიპი (ჰოსტელი არასდროს)</p>
+      <div class="chips" data-h="types" data-kind="multi">
+        <button type="button" data-v="hotel">სასტუმრო</button><button type="button" data-v="apartment">აპარტამენტი</button>
+        <button type="button" data-v="guesthouse">საოჯახო / გესთჰაუსი</button><button type="button" data-v="resort">კურორტი</button><button type="button" data-v="villa">ვილა</button>
+      </div>
+      <p class="sub">ცენტრიდან მანძილი</p>
+      <div class="chips" data-h="max_km" data-kind="single" data-num>
+        <button type="button" data-v="1">1 კმ</button><button type="button" data-v="2">2 კმ</button><button type="button" data-v="3">3 კმ</button>
+        <button type="button" data-v="5">5 კმ</button><button type="button" data-v="0">ნებისმიერი</button>
+      </div>
+      <label class="check"><input type="checkbox" id="hFree"> მხოლოდ უფასო გაუქმებით</label>
+      <label class="check"><input type="checkbox" id="hPay"> მხოლოდ ადგილზე გადახდით</label>
+      <div class="row" style="margin-top:12px">
+        <label class="field" style="flex:1;margin:0">სტუმარი
+          <select class="input" id="hGuests"><option>1</option><option>2</option><option>3</option><option>4</option></select>
+        </label>
+        <label class="field" style="flex:1;margin:0">ვარიანტი პოსტში
+          <select class="input" id="hOptions"><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
+        </label>
+        <label class="field" style="flex:1;margin:0">ფასნამატი %
+          <input class="input" id="hMarkup" type="number" inputmode="numeric" min="0" max="300">
+        </label>
+      </div>
+      <button class="btn primary" style="width:100%;margin-top:14px" data-cmd="hotel" type="button">სასტუმროს ფილტრების შენახვა</button>
+      <p class="small" id="hotelResult" role="status"></p>
+    </div>
     <div class="panel">
       <label class="field" style="margin-top:0">ntfy თემა
         <input class="input" id="topic" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="მაგ. aq-chaweret-sheni-tema">
