@@ -172,7 +172,7 @@ and the Tripadvisor link `https://www.tripadvisor.com/Hotel_Review-d<id>`.
 ## 7. Google Sheets log (Google Sheets connector, if available)
 
 Spreadsheet `1IFxItVed70zRzZMSWgFL11XiyUpgsTFwHpKdB-VEbFY` ("ტურისტული სააგენტო"),
-tab **"ჩვენი პაკეტები"**. Never touch the other tabs (e.g. the competitors' prices).
+tab **"Claude Made Tours"**. Never touch the other tabs (e.g. the competitors' prices).
 If the tab does not exist, add it (`update_spreadsheet` addSheet) and write the 40 headers
 below into row 1 (Georgian, as listed), bold and frozen. Row 1 holds the headers; never
 change or reorder them. Read the used range, then write the new rows directly below the
