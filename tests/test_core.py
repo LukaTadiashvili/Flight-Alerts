@@ -276,3 +276,15 @@ def test_hotel_filters_command():
     assert not apply_command(s, 'hotel {"types":["hostel"]}')[0]      # hostels are never allowed
     assert not apply_command(s, 'hotel {"min_rating": 7}')[0]
     assert Settings.from_state({}, s.to_dict()).hotel == h            # survives the state round trip
+
+
+def test_telegram_post_messages():
+    from flight_alerts.telegram_post import build_messages, chunks
+    caption, msgs = build_messages({"city": "Larnaca", "post_text": "🟢 ლარნაკა", "internal_text": "cost 380"})
+    assert "Larnaca" in caption
+    assert msgs[0] == "🟢 ლარნაკა"                        # post text alone, easy to copy
+    assert msgs[1].startswith("🔒") and msgs[1].endswith("cost 380")
+    long = "\n".join(["x" * 100] * 100)                    # ~10k characters
+    parts = chunks(long)
+    assert len(parts) == 3 and all(len(p) <= 4000 for p in parts)
+    assert build_messages({"city": "X"})[1] == []

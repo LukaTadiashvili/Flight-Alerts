@@ -1,0 +1,31 @@
+name: Send package post to Telegram
+
+# Started by the daily Claude task (repository_dispatch, type package_post) once a
+# package visual and its texts are ready. Payload: city, photo_url, post_text,
+# internal_text. The payload is never printed: this repository's logs are public.
+on:
+  repository_dispatch:
+    types: [package_post]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: telegram-post
+  cancel-in-progress: false
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - name: Send to Telegram
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python -m flight_alerts.telegram_post
