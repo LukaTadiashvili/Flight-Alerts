@@ -515,7 +515,7 @@ function renderSettings() {
 const HOTEL_DEFAULTS = {
   price_mode: "total", price_min: 0, price_max: 0, min_rating: 3.5, min_reviews: 20, meals: "any",
   max_km: 3, types: ["hotel", "apartment", "guesthouse"], stars: [], free_cancel: false, pay_at_stay: false,
-  guests: 2, options: 4, markup_percent: 20,
+  guests: 2, options: 4, markup_percent: 20, insurance_per_day: 1.5,
 };
 const MEALS = { any: "ნებისმიერი", room_only: "კვების გარეშე", breakfast: "საუზმით", all_inclusive: "ყველაფერი ჩათვლით" };
 let H = null;     // hotel filters being edited (unsaved)
@@ -529,7 +529,7 @@ function hotelSummary(h) {
   const per = h.price_mode === "night" ? "ღამე" : "ჯამი";
   const price = h.price_min && h.price_max ? `${h.price_min}–${h.price_max}₾` : h.price_max ? `≤${h.price_max}₾` : h.price_min ? `≥${h.price_min}₾` : "ნებისმიერი";
   return `<span>სასტუმრო (${per})<b>${price}</b></span><span>შეფასება<b>${h.min_rating ? h.min_rating + "+" : "ნებისმ."} · ${h.min_reviews}+</b></span>
-    <span>კვება<b>${MEALS[h.meals] || h.meals}</b></span><span>ფასნამატი<b>+${h.markup_percent}%</b></span>`;
+    <span>კვება<b>${MEALS[h.meals] || h.meals}</b></span><span>ფასნამატი<b>+${h.markup_percent}%</b></span><span>დაზღვევა<b>${h.insurance_per_day}₾/დღე</b></span>`;
 }
 
 function renderHotel() {
@@ -550,6 +550,7 @@ function renderHotel() {
   $("#hGuests").value = String(H.guests);
   $("#hOptions").value = String(H.options);
   $("#hMarkup").value = H.markup_percent;
+  $("#hIns").value = H.insurance_per_day;
   const cur = $("#currentSettings .stats");
   if (cur && !$("#hotelStats")) cur.insertAdjacentHTML("beforeend", `<span id="hotelStats" style="display:contents"></span>`);
   if ($("#hotelStats")) $("#hotelStats").innerHTML = hotelSummary(hotelFromServer());
@@ -570,6 +571,7 @@ function wireHotel() {
   });
   const num = (el, k) => el.addEventListener("input", () => { H[k] = Math.max(0, Math.round(+el.value || 0)); });
   num($("#hPmin"), "price_min"); num($("#hPmax"), "price_max"); num($("#hMarkup"), "markup_percent");
+  $("#hIns").addEventListener("input", (e) => { H.insurance_per_day = Math.max(0, Math.round((+e.target.value || 0) * 100) / 100); });
   $("#hFree").onchange = (e) => { H.free_cancel = e.target.checked; };
   $("#hPay").onchange = (e) => { H.pay_at_stay = e.target.checked; };
   $("#hGuests").onchange = (e) => { H.guests = +e.target.value; };

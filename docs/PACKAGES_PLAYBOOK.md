@@ -65,7 +65,8 @@ For each hotel:
 ```
 room_gel   = total_usd × rates.USD
 per_person = room_gel ÷ hotel.guests
-cost       = flight_price_gel + per_person
+insurance  = hotel.insurance_per_day × days          (days = nights + 1; 1.5 × 4 = 6₾)
+cost       = flight_price_gel + per_person + insurance
 client     = ceil(cost × (1 + markup_percent/100) ÷ 5) × 5
 ```
 
@@ -86,11 +87,11 @@ The visual and the post show the **client** price; the cheapest hotel gives the
     and keep it behind the gradient `LBN6S3s8S7mmgJ2n`.
   * `LBSZhcTdgxZ0dTtF` city in UPPERCASE English (`max_lines: 1`).
   * `LBt41rkLzMf4BQSC` country in English.
-  * `LBf5NgnZWmgXnXFj` price card: spans `"<client>₾\n"` (64, heavy) + `"1 პირზე"` (22, medium).
+  * `LBf5NgnZWmgXnXFj` price card: only `"<client>₾"` (64, heavy) — no "1 პირზე" line.
   * `LBfBx1TNHl16jp56` dates: `"<d1> - <d2>\n"` (26, bold) + English month(s) (20, medium),
     e.g. "28 Feb - 3" / "Feb - Mar" when months differ.
-  * `LByMzTMYWqHj8g5j`: `"<n> NIGHTS\n"` (26, bold) + `"<n+1> days"` (20, medium).
-  * `LBj5gPjr9yKkNtPS`: `post.luggage` + "Luggage". `LBDK7Pn5bQhqgRGZ`: "KUTAISI"/"TBILISI" + "Airport".
+  * `LByMzTMYWqHj8g5j`: `"<n+1> DAYS\n"` (26, bold) + `"<n> nights"` (20, medium) — days on top.
+  * `LBj5gPjr9yKkNtPS`: `post.luggage` + "Luggage" (the suitcase icon above it is part of the template). `LBDK7Pn5bQhqgRGZ`: "KUTAISI"/"TBILISI" + "Airport".
   * `LBHKLcFxsXhfqynm` payment pill: `post.payment`.
   * `update_title`: "<City> <d1>-<d2> <Mon> — <client>₾".
 * Look at the thumbnail. The overlap warnings for the gradient, the icon circles and the
@@ -111,7 +112,8 @@ The visual and the post show the **client** price; the cheapest hotel gives the
 ღირებულებაში შედის:
 ☑️ ავიაბილეთები <თბილისიდან|ქუთაისიდან> (ორივე მიმართულებით);
 ☑️ ხელბარგი (<luggage>);
-☑️ სასტუმრო (ორადგილიანი ნომერი<, საუზმით>).
+☑️ სასტუმრო (ორადგილიანი ნომერი<, საუზმით>);
+☑️ სამოგზაურო დაზღვევა.
 
 ღირებულებაში არ შედის:
 ✖️ <each of post.excludes>.
@@ -128,7 +130,7 @@ The visual and the post show the **client** price; the cheapest hotel gives the
 
 Per city: flight route, dates, times, airline, ticket price, ticket links; per hotel:
 rating (review count), km from centre, room total in USD and GEL, per person,
-cost, client price and margin, a Booking.com search link
+insurance (per day × days), cost, client price and margin, a Booking.com search link
 `https://www.booking.com/searchresults.html?ss=<hotel, city>&checkin=<depart>&checkout=<return>&group_adults=<guests>&no_rooms=1&group_children=0`
 and the Tripadvisor link `https://www.tripadvisor.com/Hotel_Review-d<id>`.
 

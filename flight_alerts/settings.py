@@ -79,7 +79,8 @@ HOTEL_DEFAULTS: dict = {
     "pay_at_stay": False,       # only "pay at the hotel"
     "guests": 2,                # one room for 2, the price is split per person
     "options": 4,               # how many hotels per post
-    "markup_percent": 20,       # client price = (flight + room / guests) × (1 + markup)
+    "markup_percent": 20,       # client price = (flight + room / guests + insurance) × (1 + markup)
+    "insurance_per_day": 1.5,   # travel insurance, GEL per person per day (days = nights + 1)
 }
 HOTEL_TYPES = ("hotel", "apartment", "guesthouse", "resort", "villa")
 HOTEL_MEALS = ("any", "room_only", "breakfast", "all_inclusive")
@@ -114,6 +115,7 @@ def clean_hotel(raw: dict) -> dict:
     num("guests", 1, 6, True)
     num("options", 1, 10, True)
     num("markup_percent", 0, 300)
+    num("insurance_per_day", 0, 100)
     if "price_mode" in raw:
         if raw["price_mode"] not in ("night", "total"):
             raise ValueError("ფასის რეჟიმი: night ან total")
@@ -152,6 +154,7 @@ def describe_hotel(h: dict) -> str:
             f"🍳 კვება: {MEAL_TEXT.get(h.get('meals', 'any'), h.get('meals'))} · 📍 {km}\n"
             f"🏠 {', '.join(TYPE_TEXT.get(t, t) for t in h.get('types', []))}\n"
             f"👥 {h.get('guests', 2)} სტუმარი · {h.get('options', 4)} ვარიანტი · +{h.get('markup_percent', 20):g}%"
+            f" · 🛡 დაზღვევა {h.get('insurance_per_day', 1.5):g}₾/დღე"
             + (f"\n✅ {', '.join(extra)}" if extra else ""))
 
 
