@@ -33,7 +33,11 @@ Convert the cheapest result to GEL with `rates.USD`.
 
 ## 2. Hotels — prices from Booking.com, ratings from Tripadvisor
 
-**Booking.com (`accommodations_search`) is the main price source when available.**
+**Every hotel and apartment price comes from Booking.com (`accommodations_search`) — this is
+mandatory.** Use only places that Booking.com returns with a price; never price a hotel from
+Tripadvisor. The stay total is the Booking.com price **plus every charge marked
+`included_in_display_price: false`** (environment fee, city tax, electricity fee, …): those are
+paid at the property and belong to the cost. Name them in the notes column.
 One search per item: `destination` = "<city>, <country>", `checkin_date` = `depart`,
 `checkout_date` = `return`, `number_of_adults` = `hotel.guests`, `number_of_rooms` 1,
 `currency` "USD", `user_country_code` "ge", `user_locale` "en",
@@ -52,7 +56,8 @@ to the Tripadvisor rating (`min_rating` is on a 5-point scale; if the hotel is n
 Tripadvisor, accept a Booking.com score ≥ `min_rating` × 2) and `min_reviews` to the review
 count of whichever site gave the rating.
 
-If Booking.com is not available, use Tripadvisor alone as below.
+If the Booking.com tools are missing, stop and say so (prices must come from Booking.com).
+The Tripadvisor-only search below is kept for reference only.
 
 ### Tripadvisor-only search
 
@@ -212,6 +217,22 @@ For a new row number `n`, write plain values with `update_values` and formulas w
 | T | stars (number) | AP | notes (relaxed filters, flight price warning, …) |
 | U | Booking.com score (10-point) | AQ | status: leave empty — the user fills it in |
 | V | Booking.com review count | | |
+
+**AR / AS — post text and internal notes (formulas, first hotel row of each city only):**
+the hotel rows of one city are `a`…`b`. In row `a` write two `update_formulas` cells; leave
+AR/AS empty in the other rows of the city. Each is a text formula joined with `&CHAR(10)&`,
+so prices follow the sheet when the user changes a setting:
+
+* AR (post): the post text of section 5, with the "from" price `MIN(AKa:AKb)` and each
+  hotel line `"Ⓗ <hotel> ("&Wn&"★ Tripadvisor) "&AKn&" ₾"`, hotels ordered by price.
+* AS (internal): title, flight line with `On`, then per hotel:
+  `"• <hotel> — Booking "&Un&" ("&Vn&" შეფ.), Tripadvisor "&Wn&" ("&Xn&" შეფ.), "&Yn&" კმ ცენტრიდან"`,
+  `"   ნომერი "&AEn&" კაცზე: $"&ABn&" ≈ "&TEXT(ADn,"0")&"₾ → 1 კაცზე "&TEXT(AFn,"0")&"₾"`,
+  `"   თვითღირებულება: ბილეთი "&On&" + სასტუმრო "&TEXT(AFn,"0")&" + დაზღვევა "&AHn&" = "&TEXT(AIn,"0")&"₾ → კლიენტს: "&AKn&"₾ (+"&TEXT(ALn,"0")&"₾, ნამატი "&TEXT(AJn,"0%")&")"`,
+  the Booking and Tripadvisor links (`AMn`, `ANn`) and `IF(APn="","","   ℹ️ "&APn)`;
+  finally the Canva link. See rows 3, 7 and 11 of the tab for working examples.
+* Double any `"` inside the texts. Read AR/AS back after writing: the values must be the
+  texts you send to Telegram.
 
 Numbers as plain numbers (no ₾ or $ sign). Leave a cell empty when the value is unknown.
 After writing, read back AK of the new rows: it must equal the client prices in the post.
