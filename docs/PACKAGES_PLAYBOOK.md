@@ -95,6 +95,9 @@ and say so in the internal sheet. If still none: skip that city and say why.
 
 ## 3. Prices
 
+First read row 1 of the Google Sheet (section 7): its USD rate, markup, insurance per day and
+guests per room replace the values below when filled in, so the post and the sheet agree.
+
 For each hotel (`total_usd` = the Booking.com stay total, or Tripadvisor's price + taxes):
 
 ```
@@ -171,67 +174,48 @@ and the Tripadvisor link `https://www.tripadvisor.com/Hotel_Review-d<id>`.
 
 ## 7. Google Sheets log (Google Sheets connector, if available)
 
-Spreadsheet `1IFxItVed70zRzZMSWgFL11XiyUpgsTFwHpKdB-VEbFY` ("ტურისტული სააგენტო"),
-tab **"Claude Made Tours"**. Never touch the other tabs (e.g. the competitors' prices).
-If the tab does not exist, add it (`update_spreadsheet` addSheet) and write the 40 headers
-below into row 1 (Georgian, as listed), bold and frozen. Row 1 holds the headers; never
-change or reorder them. Read the used range, then write the new rows directly below the
-last filled row (one row **per hotel**, so the city's flight columns repeat).
+Spreadsheet `1IFxItVed70zRzZMSWgFL11XiyUpgsTFwHpKdB-VEbFY`, tab **"Claude Made Tours"**.
+Never touch other tabs, row 1, row 2 or existing rows: only add new rows below the last
+filled row.
 
-Headers: მოძიების თარიღი | მოძიების დრო | ქალაქი | ქვეყანა | საიდან | სად | გაფრენა |
-დაბრუნება | დღე | ღამე | ავიაკომპანია (წასვლა) | რეისი და დრო (წასვლა) |
-ავიაკომპანია (დაბრუნება) | რეისი და დრო (დაბრუნება) | ბილეთი ₾ | Kiwi ₾ | ბილეთის ბმული |
-სასტუმრო | ტიპი | ვარსკვლავი | Booking შეფასება | Tripadvisor შეფასება |
-შეფასებების რ-ბა | ცენტრიდან კმ | კვება | უფასო გაუქმება | ოთახი სულ (ვალუტით) |
-ოთახი სულ ₾ | ოთახი 1 პირზე ₾ | დაზღვევა ₾ | თვითღირებულება ₾ | ნამატი % |
-კლიენტის ფასი ₾ | მოგება ₾ | USD კურსი | Booking ბმული | Tripadvisor ბმული | Canva ბმული |
-შენიშვნა | სტატუსი
+* **Row 1 = the user's settings** (read them, never write them): `B1` USD rate,
+  `D1` markup (a percentage, 20% = 0.2), `F1` insurance ₾ per day, `H1` guests per room.
+  **Use these values for the prices of the day** (post, visual, notes) instead of
+  `rates.USD`, `markup_percent`, `insurance_per_day` and `guests`, when they are filled in.
+* **Row 2 = headers** (A…AQ). Data starts at row 3. One row **per hotel**, so the city's
+  flight columns repeat.
 
-Columns, in order (A…AN):
+For a new row number `n`, write plain values with `update_values` and formulas with
+`update_formulas` (never type a computed number into a formula column):
 
-1. today's date (YYYY-MM-DD, Asia/Tbilisi)
-2. the time now (HH:MM)
-3. city
-4. country
-5. origin airport (IATA)
-6. destination airport (IATA)
-7. `depart`
-8. `return`
-9. days
-10. nights
-11. airline out
-12. flight no. + time out
-13. airline back
-14. flight no. + time back
-15. ticket ₾ used in the price
-16. Kiwi ₾ (empty if not checked)
-17. ticket link
-18. hotel name
-19. type
-20. stars
-21. Booking.com score
-22. Tripadvisor rating
-23. review count
-24. km from centre
-25. meals (RO/BB/HB/AI)
-26. free cancellation (კი/არა)
-27. room total in its currency
-28. room total ₾
-29. room per person ₾
-30. insurance ₾
-31. cost ₾
-32. markup %
-33. client price ₾
-34. margin ₾
-35. `rates.USD`
-36. Booking.com link
-37. Tripadvisor link
-38. Canva edit link
-39. notes (relaxed filters, flight price warning, …)
-40. status: leave empty — the user fills it in.
+| col | content | col | content |
+|---|---|---|---|
+| A | today, YYYY-MM-DD (Asia/Tbilisi) | W | Tripadvisor rating (5-point) |
+| B | time now, HH:MM | X | Tripadvisor review count |
+| C | "<ქალაქი> / <City>" | Y | km from centre |
+| D | country in Georgian | Z | meals RO / BB / HB / AI |
+| E | origin IATA | AA | free cancellation: კი / არა |
+| F | destination IATA | AB | room total for the stay in USD (number) |
+| G | `depart` | AC | `=$B$1` |
+| H | `return` | AD | `=ABn*ACn` |
+| I | nights (number) | AE | `=$H$1` |
+| J | `=In+1` | AF | `=ADn/AEn` |
+| K | airline out | AG | `=$F$1` |
+| L | "W6 1234 · 20:20" out | AH | `=Jn*AGn` |
+| M | airline back | AI | `=On+AFn+AHn` |
+| N | flight no. + time back | AJ | `=$D$1` |
+| O | ticket ₾ used in the price (number) | AK | `=CEILING(AIn*(1+AJn),5)` |
+| P | Kiwi ₾ (number, or empty) | AL | `=AKn-AIn` |
+| Q | ticket link | AM | Booking.com link |
+| R | hotel name | AN | Tripadvisor link |
+| S | type in Georgian (სასტუმრო, აპარტამენტი, აპარტ-სასტუმრო, სასტუმრო სახლი) | AO | Canva edit link |
+| T | stars (number) | AP | notes (relaxed filters, flight price warning, …) |
+| U | Booking.com score (10-point) | AQ | status: leave empty — the user fills it in |
+| V | Booking.com review count | | |
 
-Numbers as plain numbers (no ₾ sign) so the sheet can sum them. If the connector is
-missing, say so in the final message and continue.
+Numbers as plain numbers (no ₾ or $ sign). Leave a cell empty when the value is unknown.
+After writing, read back AK of the new rows: it must equal the client prices in the post.
+If the connector is missing, say so in the final message and continue.
 
 ## 8. Telegram (one message set per city)
 
