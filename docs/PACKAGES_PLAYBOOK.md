@@ -91,7 +91,7 @@ The visual and the post show the **client** price; the cheapest hotel gives the
   * `LBfBx1TNHl16jp56` dates: `"<d1> - <d2>\n"` (26, bold) + English month(s) (20, medium),
     e.g. "28 Feb - 3" / "Feb - Mar" when months differ.
   * `LByMzTMYWqHj8g5j`: `"<n+1> DAYS\n"` (26, bold) + `"<n> nights"` (20, medium) — days on top.
-  * `LBj5gPjr9yKkNtPS`: `post.luggage` + "Luggage" (the suitcase icon above it is part of the template). `LBDK7Pn5bQhqgRGZ`: "KUTAISI"/"TBILISI" + "Airport".
+  * `LBj5gPjr9yKkNtPS`: `post.luggage` + "Luggage" (the backpack icon above it, media `MAHeP0pJmFM`, and the sun icon above DAYS, media `MAHeP807X-Q`, are part of the template; don't change them). `LBDK7Pn5bQhqgRGZ`: "KUTAISI"/"TBILISI" + "Airport".
   * `LBHKLcFxsXhfqynm` payment pill: `post.payment`.
   * `update_title`: "<City> <d1>-<d2> <Mon> — <client>₾".
 * Look at the thumbnail. The overlap warnings for the gradient, the icon circles and the
