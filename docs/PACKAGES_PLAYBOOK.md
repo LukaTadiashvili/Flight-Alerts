@@ -7,6 +7,27 @@ follows this playbook: hotels → prices → Canva visuals → post texts.
 
 Everything the user reads is written **in Georgian**.
 
+## 0. Make sure today's data exists
+
+GitHub's scheduled runs are often hours late, so the data may still be from yesterday.
+Check `date` in packages.json with the GitHub API (not raw.githubusercontent.com, which
+is cached for ~5 minutes):
+
+```bash
+gh api "repos/LukaTadiashvili/Flight-Alerts/contents/packages.json?ref=data" --jq .content | base64 -d | jq -r .date
+```
+
+If it is not today's date (Asia/Tbilisi), ask for a fresh flight check, then poll the
+same command every 60 seconds for up to 15 minutes until `date` is today:
+
+```bash
+gh api -X POST repos/LukaTadiashvili/Flight-Alerts/dispatches -f event_type=refresh_flights
+```
+
+Read packages.json and flights.json with the same `gh api .../contents/...?ref=data`
+command from then on. If `gh` cannot reach the repository (403 or no access), say in
+Georgian that the Flight-Alerts repository must be added to the scheduled task, and stop.
+
 ## 1. Read the data
 
 * `https://raw.githubusercontent.com/LukaTadiashvili/Flight-Alerts/data/packages.json`

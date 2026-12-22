@@ -10,6 +10,8 @@ on:
     - cron: "47 7 * * *"     # 11:47 Tbilisi
     - cron: "47 19 * * *"    # 23:47 Tbilisi
   workflow_dispatch: {}      # "Run workflow" button for a manual check
+  repository_dispatch:
+    types: [refresh_flights] # the daily Claude packages task asks for fresh data
   push:
     branches: [main]
     paths: ["web/**"]        # redeploy the app when its code changes
