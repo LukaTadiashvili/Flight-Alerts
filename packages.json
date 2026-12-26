@@ -1,0 +1,133 @@
+{
+  "date": "2026-12-26",
+  "generated": "2026-12-26T15:44+04:00",
+  "max_price_gel": 800,
+  "markup_percent": 20,
+  "hotel": {
+    "price_mode": "total",
+    "price_min": 0,
+    "price_max": 0,
+    "min_rating": 3.5,
+    "min_reviews": 20,
+    "meals": "any",
+    "max_km": 3,
+    "types": [
+      "hotel",
+      "apartment",
+      "guesthouse"
+    ],
+    "stars": [],
+    "free_cancel": false,
+    "pay_at_stay": false,
+    "guests": 2,
+    "options": 4,
+    "markup_percent": 20,
+    "insurance_per_day": 1.5
+  },
+  "post": {
+    "luggage": "8 KG",
+    "payment": "Visa · Mastercard · Apple Pay · Google Pay",
+    "includes": [
+      "ავიაბილეთები",
+      "ხელბარგი",
+      "სასტუმრო",
+      "სამოგზაურო დაზღვევა"
+    ],
+    "excludes": [
+      "ქალაქის მოსაკრებელი (City Tax)"
+    ],
+    "contacts": ""
+  },
+  "items": [
+    {
+      "city_code": "PRG",
+      "city": "Prague",
+      "country": "CZ",
+      "route": "KUT-PRG/PRG-KUT",
+      "depart_airport": "KUT",
+      "destination_airport": "PRG",
+      "return_from_airport": "PRG",
+      "return_airport": "KUT",
+      "depart": "2027-01-26",
+      "return": "2027-02-02",
+      "nights": 7,
+      "days": 8,
+      "flight_price_gel": 280,
+      "airlines": [
+        "Wizz Air"
+      ],
+      "transfers": 0,
+      "outbound": null,
+      "inbound": null,
+      "dep_time": "06:00",
+      "ret_time": "07:30",
+      "flight_links": [
+        {
+          "label": "booking",
+          "url": "https://www.aviasales.com/search/KUT2601PRG02021?t=W618009432001800946500000235KUTPRG18015534001801577400000220PRGKUT_3b5a2a85209382be81c9b7ee802779ea_8829&search_date=26122026&expected_price_uuid=01a2b218-cf28-8030-e329-3575b162997d&static_fare_key=TY%7CP1%7CH0%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=qZtGKRtgnPLN1GZuQ1Dshg&expected_price_source=share&expected_price_currency=eur&expected_price=101"
+        }
+      ],
+      "source": "travelpayouts"
+    },
+    {
+      "city_code": "SOF",
+      "city": "Sofia",
+      "country": "BG",
+      "route": "KUT-SOF/SOF-KUT",
+      "depart_airport": "KUT",
+      "destination_airport": "SOF",
+      "return_from_airport": "SOF",
+      "return_airport": "KUT",
+      "depart": "2027-05-14",
+      "return": "2027-05-18",
+      "nights": 4,
+      "days": 5,
+      "flight_price_gel": 285,
+      "airlines": [
+        "Wizz Air"
+      ],
+      "transfers": 0,
+      "outbound": null,
+      "inbound": null,
+      "dep_time": "23:10",
+      "ret_time": "17:00",
+      "flight_links": [
+        {
+          "label": "booking",
+          "url": "https://www.aviasales.com/search/KUT1405SOF18051?t=W618103362001810342200000160KUTSOF18106596001810672500000155SOFKUT_855710472170b8517451e7157b7c6f3c_9204&search_date=20122026&expected_price_uuid=01a29503-5ba8-8031-21f1-ad6bcca26951&static_fare_key=TY%7CP1%7CH0%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=kc7CBix-EYFGapNvBVUpsQ&expected_price_source=share&expected_price_currency=eur&expected_price=103"
+        }
+      ],
+      "source": "travelpayouts"
+    },
+    {
+      "city_code": "MAD",
+      "city": "Madrid",
+      "country": "ES",
+      "route": "KUT-MAD/MAD-KUT",
+      "depart_airport": "KUT",
+      "destination_airport": "MAD",
+      "return_from_airport": "MAD",
+      "return_airport": "KUT",
+      "depart": "2027-02-16",
+      "return": "2027-02-23",
+      "nights": 7,
+      "days": 8,
+      "flight_price_gel": 288,
+      "airlines": [
+        "Pegasus"
+      ],
+      "transfers": 1,
+      "outbound": null,
+      "inbound": null,
+      "dep_time": "04:10",
+      "ret_time": "16:40",
+      "flight_links": [
+        {
+          "label": "booking",
+          "url": "https://www.aviasales.com/search/KUT1602MAD23021?t=W618027510001802786400000770KUTSAWMAD18034008001803430500000315MADKUT_2400c8c63ae34a4e59a318f4f9710801_9162&search_date=26122026&expected_price_uuid=01a2b1ed-3ee4-8031-23e6-b9e78e6319da&static_fare_key=TY%7CP1%7CH0%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=Al-vUfMNENOCXMT1YvoNBg&expected_price_source=share&expected_price_currency=eur&expected_price=104"
+        }
+      ],
+      "source": "travelpayouts"
+    }
+  ]
+}
