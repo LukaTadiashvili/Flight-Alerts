@@ -1,0 +1,230 @@
+{
+  "date": "2027-01-02",
+  "generated": "2027-01-02T16:20+04:00",
+  "max_price_gel": 800,
+  "markup_percent": 20,
+  "hotel": {
+    "price_mode": "total",
+    "price_min": 0,
+    "price_max": 0,
+    "min_rating": 3.5,
+    "min_reviews": 20,
+    "meals": "any",
+    "max_km": 3,
+    "types": [
+      "hotel",
+      "apartment",
+      "guesthouse"
+    ],
+    "stars": [],
+    "free_cancel": false,
+    "pay_at_stay": false,
+    "guests": 2,
+    "options": 4,
+    "markup_percent": 20,
+    "insurance_per_day": 1.5
+  },
+  "post": {
+    "luggage": "8 KG",
+    "payment": "Visa · Mastercard · Apple Pay · Google Pay",
+    "includes": [
+      "ავიაბილეთები",
+      "ხელბარგი",
+      "სასტუმრო",
+      "სამოგზაურო დაზღვევა"
+    ],
+    "excludes": [
+      "ქალაქის მოსაკრებელი (City Tax)"
+    ],
+    "contacts": ""
+  },
+  "items": [
+    {
+      "city_code": "MAD",
+      "city": "Madrid",
+      "country": "ES",
+      "route": "KUT-MAD/MAD-KUT",
+      "depart_airport": "KUT",
+      "destination_airport": "MAD",
+      "return_from_airport": "MAD",
+      "return_airport": "KUT",
+      "depart": "2027-01-30",
+      "return": "2027-02-04",
+      "nights": 5,
+      "days": 6,
+      "flight_price_gel": 279,
+      "airlines": [
+        "Wizz Air",
+        "Wizz Air Malta"
+      ],
+      "transfers": 1,
+      "outbound": {
+        "from": "KUT",
+        "to": "MAD",
+        "date": "2027-01-30",
+        "time": "12:25",
+        "arrive": "2027-01-30T15:30",
+        "duration_min": 365,
+        "airline": "Wizz Air",
+        "flight_number": "7945",
+        "transfers": 0,
+        "price_gel": 118,
+        "link": "https://www.aviasales.com/search/KUT3001MAD1?t=W618013119001801323000000365KUTMAD_56d6e651c01f01103f51d5ac793ef9a7_3816&search_date=02012027&expected_price_uuid=01a2d43f-c896-8031-2f94-cb0dcfe70a46&static_fare_key=TY%7CP1%7CH0%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=4v5IsPQtvqW_pWsvI4KkzA&expected_price_source=share&expected_price_currency=eur&expected_price=43"
+      },
+      "inbound": {
+        "from": "MAD",
+        "to": "KUT",
+        "date": "2027-02-04",
+        "time": "13:10",
+        "arrive": "2027-02-04T22:20",
+        "duration_min": 370,
+        "airline": "Wizz Air Malta",
+        "flight_number": "6460",
+        "transfers": 1,
+        "price_gel": 162,
+        "link": "https://www.aviasales.com/search/MAD0402KUT1?t=W618017466001801875300001965MADMXPKUT_4275b0954419cea432a1b2227205774f_5194&search_date=31122026&expected_price_uuid=01a2c989-7762-8030-2233-9cac7b0da1d5&static_fare_key=TY%7CP1%7CH0%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=vGBuPg9ZBXqCcEDXb3ZYnQ&expected_price_source=share&expected_price_currency=eur&expected_price=59"
+      },
+      "dep_time": null,
+      "ret_time": null,
+      "flight_links": [
+        {
+          "label": "booking",
+          "url": "https://www.aviasales.com/search/KUT3001MAD1?t=W618013119001801323000000365KUTMAD_56d6e651c01f01103f51d5ac793ef9a7_3816&search_date=02012027&expected_price_uuid=01a2d43f-c896-8031-2f94-cb0dcfe70a46&static_fare_key=TY%7CP1%7CH0%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=4v5IsPQtvqW_pWsvI4KkzA&expected_price_source=share&expected_price_currency=eur&expected_price=43"
+        },
+        {
+          "label": "↩️ დაბრუნება",
+          "url": "https://www.aviasales.com/search/MAD0402KUT1?t=W618017466001801875300001965MADMXPKUT_4275b0954419cea432a1b2227205774f_5194&search_date=31122026&expected_price_uuid=01a2c989-7762-8030-2233-9cac7b0da1d5&static_fare_key=TY%7CP1%7CH0%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=vGBuPg9ZBXqCcEDXb3ZYnQ&expected_price_source=share&expected_price_currency=eur&expected_price=59"
+        },
+        {
+          "label": "🔎 Skyscanner",
+          "url": "https://www.skyscanner.net/transport/flights/kut/mad/270130/270204/?adultsv2=1"
+        }
+      ],
+      "source": "travelpayouts"
+    },
+    {
+      "city_code": "DTM",
+      "city": "Dortmund",
+      "country": "DE",
+      "route": "KUT-DTM/DTM-KUT",
+      "depart_airport": "KUT",
+      "destination_airport": "DTM",
+      "return_from_airport": "DTM",
+      "return_airport": "KUT",
+      "depart": "2027-02-25",
+      "return": "2027-03-02",
+      "nights": 5,
+      "days": 6,
+      "flight_price_gel": 285,
+      "airlines": [
+        "Wizz Air"
+      ],
+      "transfers": 0,
+      "outbound": {
+        "from": "KUT",
+        "to": "DTM",
+        "date": "2027-02-25",
+        "time": "15:45",
+        "arrive": "2027-02-25T17:25",
+        "duration_min": 280,
+        "airline": "Wizz Air",
+        "flight_number": "7907",
+        "transfers": 0,
+        "price_gel": 131,
+        "link": "https://www.aviasales.com/search/KUT2502DTM1?t=W618035703001803576300000280KUTDTM_9c771a79ecf04d8c11b366313a7cd4f6_4195&search_date=27122026&expected_price_uuid=01a2b706-a54b-8031-6b87-ed4d0338b047&static_fare_key=TY%7CP1%7CH0%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=_W9ixDNARjXKSogP2RBDrg&expected_price_source=share&expected_price_currency=eur&expected_price=48"
+      },
+      "inbound": {
+        "from": "DTM",
+        "to": "KUT",
+        "date": "2027-03-02",
+        "time": "17:40",
+        "arrive": "2027-03-03T00:55",
+        "duration_min": 255,
+        "airline": "Wizz Air",
+        "flight_number": "7908",
+        "transfers": 0,
+        "price_gel": 153,
+        "link": "https://www.aviasales.com/search/DTM0203KUT1?t=W618040092001804035300000255DTMKUT_52840b4a5fe67e2c01e7d10f66fbbcbf_4924&search_date=01012027&expected_price_uuid=01a2d0f7-0b76-8030-a421-cc89666e003e&static_fare_key=TY%7CP1%7CH0%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=l7aJB34Z--OMxUZJSVv3cg&expected_price_source=share&expected_price_currency=eur&expected_price=56"
+      },
+      "dep_time": null,
+      "ret_time": null,
+      "flight_links": [
+        {
+          "label": "booking",
+          "url": "https://www.aviasales.com/search/KUT2502DTM1?t=W618035703001803576300000280KUTDTM_9c771a79ecf04d8c11b366313a7cd4f6_4195&search_date=27122026&expected_price_uuid=01a2b706-a54b-8031-6b87-ed4d0338b047&static_fare_key=TY%7CP1%7CH0%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=_W9ixDNARjXKSogP2RBDrg&expected_price_source=share&expected_price_currency=eur&expected_price=48"
+        },
+        {
+          "label": "↩️ დაბრუნება",
+          "url": "https://www.aviasales.com/search/DTM0203KUT1?t=W618040092001804035300000255DTMKUT_52840b4a5fe67e2c01e7d10f66fbbcbf_4924&search_date=01012027&expected_price_uuid=01a2d0f7-0b76-8030-a421-cc89666e003e&static_fare_key=TY%7CP1%7CH0%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=l7aJB34Z--OMxUZJSVv3cg&expected_price_source=share&expected_price_currency=eur&expected_price=56"
+        },
+        {
+          "label": "🔎 Skyscanner",
+          "url": "https://www.skyscanner.net/transport/flights/kut/dtm/270225/270302/?adultsv2=1"
+        }
+      ],
+      "source": "travelpayouts"
+    },
+    {
+      "city_code": "PRG",
+      "city": "Prague",
+      "country": "CZ",
+      "route": "KUT-PRG/PRG-KUT",
+      "depart_airport": "KUT",
+      "destination_airport": "PRG",
+      "return_from_airport": "PRG",
+      "return_airport": "KUT",
+      "depart": "2027-02-08",
+      "return": "2027-02-14",
+      "nights": 6,
+      "days": 7,
+      "flight_price_gel": 285,
+      "airlines": [
+        "Wizz Air"
+      ],
+      "transfers": 1,
+      "outbound": {
+        "from": "KUT",
+        "to": "PRG",
+        "date": "2027-02-08",
+        "time": "15:55",
+        "arrive": "2027-02-08T18:40",
+        "duration_min": 345,
+        "airline": "Wizz Air",
+        "flight_number": "7913",
+        "transfers": 1,
+        "price_gel": 151,
+        "link": "https://www.aviasales.com/search/KUT0802PRG1?t=W618021021001802208000001945KUTMXPBGYPRG_82d725965629f3dc48908295df50d7c8_4872&search_date=01012027&expected_price_uuid=01a2cea3-36b8-8031-2a56-8b59c512b4ad&static_fare_key=TY%7CP1%7CH0%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=ZDXt8t069uxBQQEIejDsOw&expected_price_source=share&expected_price_currency=eur&expected_price=55"
+      },
+      "inbound": {
+        "from": "PRG",
+        "to": "KUT",
+        "date": "2027-02-14",
+        "time": "07:30",
+        "arrive": "2027-02-14T14:10",
+        "duration_min": 220,
+        "airline": "Wizz Air",
+        "flight_number": "7924",
+        "transfers": 0,
+        "price_gel": 134,
+        "link": "https://www.aviasales.com/search/PRG1402KUT1?t=W618025902001802614200000220PRGKUT_ef2d3c03364d9eaf7578592cbd7f0668_4343&search_date=30122026&expected_price_uuid=01a2c854-93c6-8030-6603-42ebb19f8b4d&static_fare_key=TY%7CP1%7CH0%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=XZWqIQVVIxk2qtAU1IuHVA&expected_price_source=share&expected_price_currency=eur&expected_price=49"
+      },
+      "dep_time": null,
+      "ret_time": null,
+      "flight_links": [
+        {
+          "label": "booking",
+          "url": "https://www.aviasales.com/search/KUT0802PRG1?t=W618021021001802208000001945KUTMXPBGYPRG_82d725965629f3dc48908295df50d7c8_4872&search_date=01012027&expected_price_uuid=01a2cea3-36b8-8031-2a56-8b59c512b4ad&static_fare_key=TY%7CP1%7CH0%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=ZDXt8t069uxBQQEIejDsOw&expected_price_source=share&expected_price_currency=eur&expected_price=55"
+        },
+        {
+          "label": "↩️ დაბრუნება",
+          "url": "https://www.aviasales.com/search/PRG1402KUT1?t=W618025902001802614200000220PRGKUT_ef2d3c03364d9eaf7578592cbd7f0668_4343&search_date=30122026&expected_price_uuid=01a2c854-93c6-8030-6603-42ebb19f8b4d&static_fare_key=TY%7CP1%7CH0%7CL0%7CCH0%7CR0%7CTBC0&itinerary_key=XZWqIQVVIxk2qtAU1IuHVA&expected_price_source=share&expected_price_currency=eur&expected_price=49"
+        },
+        {
+          "label": "🔎 Skyscanner",
+          "url": "https://www.skyscanner.net/transport/flights/kut/prg/270208/270214/?adultsv2=1"
+        }
+      ],
+      "source": "travelpayouts"
+    }
+  ]
+}
